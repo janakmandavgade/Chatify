@@ -1,0 +1,17 @@
+# Local development: only MongoDB, published on 127.0.0.1:27017.
+# Run the backend (python app.py) and frontend (npm start) on the host.
+#   docker compose -f docker-compose.dev.yml up -d
+name: chatify-dev
+
+services:
+  mongo:
+    image: mongo:7
+    command: ["--wiredTigerCacheSizeGB", "0.25", "--quiet"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongodev:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongodev: {}

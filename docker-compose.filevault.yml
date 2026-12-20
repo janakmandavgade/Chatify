@@ -1,0 +1,18 @@
+# Overlay for a VM where File Vault's Caddy already owns ports 80/443.
+# Puts the app on that stack's network as "chatify", so Caddy can
+# reverse_proxy chatify:5001. Enable it in .env:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.filevault.yml
+#   EDGE_NETWORK=filevault_edge
+# Then add the site file (deploy/caddy/chatify.caddy.sample) to File Vault's Caddy.
+
+services:
+  chatify:
+    networks:
+      edge: {}
+      backend: {}
+      shared_edge: {}   # reachable there by its service name, "chatify"
+
+networks:
+  shared_edge:
+    name: ${EDGE_NETWORK:-filevault_edge}
+    external: true

@@ -1,0 +1,23 @@
+# Site file for File Vault's Caddy (it already owns ports 80/443 on the VM).
+#   cp deploy/caddy/chatify.caddy.sample ~/filevault/deploy/caddy/sites/chatify.caddy
+#   (edit the hostname)
+#   cd ~/filevault && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+# Chatify must run with docker-compose.filevault.yml so it is reachable as "chatify".
+# Needs a DNS A record for the hostname pointing at the VM.
+chatify.<yourname>.dedyn.io {
+	request_body {
+		max_size 25MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy chatify:5001 {
+		# AI answers stream over SSE; do not buffer.
+		flush_interval -1
+		transport http {
+			read_timeout 5m
+			write_timeout 5m
+		}
+	}
+}

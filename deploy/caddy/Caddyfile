@@ -1,0 +1,19 @@
+# Automatic HTTPS (Let's Encrypt) for $DOMAIN, proxying to the Chatify app.
+# Point the domain's A record at the VM and open ports 80 and 443 first.
+{$DOMAIN} {
+	request_body {
+		max_size 25MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy chatify:5001 {
+		# Stream AI answers (SSE) without buffering.
+		flush_interval -1
+		transport http {
+			read_timeout 5m
+			write_timeout 5m
+		}
+	}
+}

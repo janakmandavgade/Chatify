@@ -1,0 +1,46 @@
+# --- Secrets / local config ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+firebasekey.json
+**/firebasekey.json
+*serviceAccount*.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# --- Node / React ---
+node_modules/
+frontend/build/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp
+.pnp.js
+coverage/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Misc ---
+*.log
+deploy/caddy/sites/*.caddy
+Janak*
+
+# --- Personal documents (contain contact details) ---
+Janak_Master_*.docx
+*.docx

@@ -1,0 +1,65 @@
+# Chatify: chatify (Flask + built React) + local MongoDB.
+# The service is named "chatify", not "app", so it never collides with another
+# stack's "app" when sharing a Caddy network.
+#   docker compose up -d --build                 -> http://127.0.0.1:5001
+#   docker compose --profile tls up -d --build   -> also Caddy with HTTPS for $DOMAIN
+# Settings come from .env (see .env.example).
+
+services:
+  mongo:
+    image: mongo:7
+    command: ["--wiredTigerCacheSizeGB", "0.25", "--quiet"]
+    volumes:
+      - mongodata:/data/db
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    mem_limit: 512m
+    restart: unless-stopped
+
+  chatify:
+    build: .
+    image: chatify-app:latest
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-5001}:5001"
+    networks: [edge, backend]
+    depends_on:
+      mongo: {condition: service_healthy}
+    mem_limit: 512m
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: [tls]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [edge]
+    depends_on:
+      chatify: {condition: service_healthy}
+    mem_limit: 128m
+    restart: unless-stopped
+
+networks:
+  edge: {}          # app reaches the internet (LLM APIs) and Caddy
+  backend:
+    internal: true  # MongoDB: no published port, no outside access
+
+volumes:
+  mongodata: {}
+  caddydata: {}
+  caddyconfig: {}
